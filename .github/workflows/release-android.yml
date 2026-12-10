@@ -54,6 +54,8 @@ jobs:
       - run: node scripts/android/android-release.mjs
       - run: node scripts/release/release-guard.mjs android publish
         id: release_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Publish numbered release
         if: steps.release_guard.outputs.publish != 'false'
         env:

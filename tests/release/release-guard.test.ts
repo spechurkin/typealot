@@ -7,6 +7,14 @@ function publishedRequest(channel: string, manifest: string) {
     return async (url: string) => new Response(url.includes('api.github.com') ? JSON.stringify([{tag_name: `${channel}-${version}`, assets: [{name: channel === 'desktop' ? 'latest.yml' : channel === 'android' ? 'apps.json' : 'server.json', browser_download_url: 'https://example.com/manifest'}]}]) : manifest);
 }
 const pkg = {version: '1.2.3', serverVersion: '0.2.0'};
+it('authenticates release listing without sending the token to the manifest host', async () => {
+    const request = vi.fn(async (url: string, _options: RequestInit) => new Response(url.includes('api.github.com')
+        ? JSON.stringify([{tag_name: 'android-1.2.2', assets: [{name: 'apps.json', browser_download_url: 'https://example.com/manifest'}]}])
+        : JSON.stringify({android: {version: '1.2.2', versionCode: 1}})));
+    await guardRelease('android', 'publish', {pkg, tag: 'v1.2.3', env: {GH_TOKEN: 'test-token', ANDROID_VERSION_CODE: '2'}, request});
+    expect(request.mock.calls[0][1].headers).toEqual({Authorization: 'Bearer test-token'});
+    expect(request.mock.calls[1][1].headers).toBeUndefined();
+});
 it('accepts only stable tags that match the application version', () => {
     expect(() => validateReleaseTag('v1.2.3', pkg)).not.toThrow();
     for (const tag of ['v-test', 'v1.2.4', 'v1.2.3-beta', 'v01.2.3', 'desktop-latest', 'server-latest', undefined]) expect(() => validateReleaseTag(tag, pkg)).toThrow();

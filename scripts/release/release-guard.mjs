@@ -21,7 +21,10 @@ export async function guardRelease(channel, phase, {pkg, tag, request = fetch, e
     if (base) {
         url = new URL(channel === 'server' ? 'server.json' : 'latest.yml', releaseUrl(base)).href;
     } else {
-        const release = await latestNumberedRelease(channel, request);
+        const release = await latestNumberedRelease(channel, (url, options) => request(url, {
+            ...options,
+            headers: env.GH_TOKEN ? {Authorization: `Bearer ${env.GH_TOKEN}`} : undefined
+        }));
         if (!release) return;
         const name = channel === 'android' ? 'apps.json' : channel === 'server' ? 'server.json' : 'latest.yml';
         const asset = release.assets?.find(asset => asset.name === name);
