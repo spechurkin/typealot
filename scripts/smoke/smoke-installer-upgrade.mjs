@@ -26,7 +26,7 @@ await writeFile(path.join(directory, 'legacy.nsh'), `; Reproduce the failing leg
   Quit
 !macroend
 `);
-const upgradeInclude = await prepareUpgradeInclude(path.join(directory, 'nsis'), path.resolve('build/installer.nsh'));
+const upgradeInclude = await prepareUpgradeInclude(path.join(directory, 'nsis'), path.resolve('scripts/desktop/installer.nsh'));
 await writeFile(path.join(directory, 'app.nsi'), `Unicode true
 Name "${productName}"
 OutFile "${path.join(fixture, productName + '.exe')}"
@@ -93,7 +93,7 @@ async function installer(version, include) {
 let wasInstalled = false;
 try {
     const legacy = await installer('1.0.0', path.join(directory, 'legacy.nsh'));
-    const fixed = await installer('1.0.1', path.resolve('build/installer.nsh'));
+    const fixed = await installer('1.0.1', path.resolve('scripts/desktop/installer.nsh'));
     const first = await run(legacy, ['/S', '/currentuser', `/D=${installed}`]);
     assert.equal(first.code, 0, first.output);
     wasInstalled = true;

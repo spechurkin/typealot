@@ -52,7 +52,6 @@ import {
     ListTree,
     MessageSquareWarning,
     Minus,
-    Music2,
     Palette,
     Paperclip,
     Plus,
@@ -491,7 +490,6 @@ function LineInsert({editor, insert}: { editor: Editor; insert: (kind: string) =
         ['image', t('media.image'), <ImageIcon size={22}/>], ['tag', t('editor.blocks.hashtag'), <Hash size={22}/>],
         ['table', t('editor.blocks.table'), <Table2 size={22}/>], ['note', t('editor.blocks.noteLinkCommand'),
             <Link size={22}/>],
-        ['media', 'YouTube / Spotify', <Music2 size={22}/>], ['embed', t('media.embed'), <Code size={22}/>],
         ['library', t('attachments.insertFromLibrary'), <Paperclip size={22}/>]
     ] as const;
     return <details ref={anchor} className="line-insert"

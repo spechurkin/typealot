@@ -1,6 +1,6 @@
 import {afterEach, expect, it} from 'vitest';
 import {readdirSync, readFileSync} from 'node:fs';
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import {
     errorText,
     formatDate,
@@ -17,7 +17,7 @@ import {initialWorkspace} from '../../src/storage/model';
 import type {MessageCatalog, MessageValue, TranslationKey} from '../../src/locales';
 
 afterEach(() => setLanguage('ru'));
-const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)}/g)].map(match => match[1]).sort();
 const variants = (message: MessageValue) => typeof message === 'string' ? [message] : Object.values(message);
 
 it('uses stable keys and substitutes user data only in named parameters', () => {

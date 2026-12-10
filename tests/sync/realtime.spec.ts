@@ -248,6 +248,70 @@ test('canvas pointers, exclusive object editing, server lock enforcement and not
     }
 });
 
+test('canvas drag previews reach peers without saving intermediate positions', async ({page, browser, request}) => {
+    test.setTimeout(60000);
+    const second = await browser.newContext({storageState: await page.context().storageState()});
+    const other = await second.newPage();
+    try {
+        await connect(page, 'Alice', 'Alpha');
+        await connect(other, 'Bob', 'Beta');
+        for (const target of [page, other]) await target.getByRole('navigation').getByRole('button', {name: 'Холсты', exact: true}).click();
+        const card = page.locator('.react-flow__node').filter({has: page.locator('.board-object.note')}).first();
+        const id = await card.getAttribute('data-id');
+        const peer = other.locator(`.react-flow__node[data-id="${id}"]`);
+        await expect(peer).toBeVisible();
+        const bounds = (await card.boundingBox())!;
+        // Select and let unrelated initialization/selection sync finish before measuring the drag.
+        await page.mouse.click(bounds.x + 60, bounds.y + 12);
+        await page.waitForTimeout(1000);
+        const before = await request.get(`${origin}/workspace`);
+        const original = (await before.json()).boards[0].nodes.find((node: any) => node.id === id).position;
+        const peerBefore = await peer.getAttribute('style');
+        await page.evaluate(() => {
+            const send = WebSocket.prototype.send;
+            (window as any).dragPatches = [];
+            WebSocket.prototype.send = function(data) {
+                const message = JSON.parse(String(data));
+                if (message.type === 'board-patch') (window as any).dragPatches.push(message);
+                return send.call(this, data);
+            };
+        });
+        await page.mouse.move(bounds.x + 60, bounds.y + 12);
+        await page.mouse.down();
+        await page.mouse.move(bounds.x + 130, bounds.y + 55, {steps: 8});
+        await expect(peer).not.toHaveAttribute('style', peerBefore!);
+        const intermediate = await peer.getAttribute('style');
+        await page.waitForTimeout(500);
+        await page.mouse.move(bounds.x + 200, bounds.y + 95, {steps: 8});
+        await expect(peer).not.toHaveAttribute('style', intermediate!);
+        await page.waitForTimeout(500);
+        const during = await request.get(`${origin}/workspace`);
+        expect(during.headers().etag).toBe(before.headers().etag);
+        expect((await during.json()).boards[0].nodes.find((node: any) => node.id === id).position).toEqual(original);
+        expect(await page.evaluate(() => (window as any).dragPatches.length)).toBe(0);
+        const finalStyle = await card.getAttribute('style');
+        await page.mouse.up();
+        await expect.poll(async () => (await (await request.get(`${origin}/workspace`)).json()).boards[0].nodes.find((node: any) => node.id === id).position).not.toEqual(original);
+        await page.waitForTimeout(1000);
+        expect(await page.evaluate(() => (window as any).dragPatches.length)).toBe(1);
+        await expect(card).toHaveAttribute('style', finalStyle!);
+        for (const target of [page, other]) await expect(target.getByRole('dialog')).toHaveCount(0);
+        const saved = (await (await request.get(`${origin}/workspace`)).json()).boards[0].nodes.find((node: any) => node.id === id).position;
+        await expect.poll(() => peer.evaluate(el => {
+            const matrix = new DOMMatrix((el as HTMLElement).style.transform);
+            return {x: matrix.m41, y: matrix.m42};
+        })).toEqual(saved);
+        await page.reload();
+        await page.getByRole('navigation').getByRole('button', {name: 'Холсты', exact: true}).click();
+        await expect.poll(() => card.evaluate(el => {
+            const matrix = new DOMMatrix((el as HTMLElement).style.transform);
+            return {x: matrix.m41, y: matrix.m42};
+        })).toEqual(saved);
+    } finally {
+        await second.close();
+    }
+});
+
 test('malformed messages and room joins without a session do not crash or mutate the server', async ({
                                                                                                          page,
                                                                                                          request

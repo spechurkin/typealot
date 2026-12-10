@@ -5,8 +5,6 @@ import {createContext, useContext, useEffect, useId, useLayoutEffect, useRef, us
 import {autoUpdate, computePosition, flip, offset, shift} from '@floating-ui/dom';
 import {
     addEdge,
-    applyEdgeChanges,
-    applyNodeChanges,
     Background,
     BackgroundVariant,
     ConnectionMode,
@@ -46,6 +44,7 @@ import NoteLinkPicker from '../editor/NoteLinkPicker';
 import {type BoardCollaboration, useBoardCollaboration} from '../sync/board-collaboration';
 import CanvasPresence from './CanvasPresence';
 import CollaborationStatus from '../sync/CollaborationStatus';
+import {useCanvasNodes} from './useCanvasNodes';
 
 function NoteContent({note, workspace}: { note: Workspace['notes'][number]; workspace: Workspace }) {
     return <div className="board-note-content document-body" inert
@@ -76,7 +75,7 @@ function ObjectNode({data, selected, id}: NodeProps) {
                     borderRadius: kind === 'shape' && data.shape === 'ellipse' ? '50%' : undefined
                 }}>
         {busy && <span className="block-edit-owner">{t('collaboration.objectEditedBy', {name: busy.name})}</span>}
-        <NodeResizer isVisible={!!selected && !data.locked && !busy} minWidth={160} minHeight={100}
+        <NodeResizer isVisible={selected && !data.locked && !busy} minWidth={160} minHeight={100}
                      keepAspectRatio={kind === 'image'} onResizeStart={() => {
             void collaboration?.claim(id);
         }} onResizeEnd={() => collaboration?.release(id)}/>
@@ -154,6 +153,7 @@ function CanvasInner({board, workspace, update, openNote, attach}: {
     useLanguage();
     const flow = useReactFlow();
     const collaboration = useBoardCollaboration(board, workspace, update);
+    const canvasNodes = useCanvasNodes(board, collaboration.session.awareness, update);
     const [tool, setTool] = useState('select');
     const [notePreview, setNotePreview] = useState<{ id: string; x: number; y: number } | null>(null);
     useEffect(() => {
@@ -476,7 +476,7 @@ function CanvasInner({board, workspace, update, openNote, attach}: {
             <span className="zoom-value">{Math.round(board.viewport.zoom * 100)}%</span>
             <button aria-label={t('canvas.zoomIn')} onClick={() => flow.zoomIn()}><ZoomIn size={18}/></button>
             <button aria-label={t('canvas.fitAll')} title={t('canvas.fitAll')}
-                    onClick={() => flow.fitView({padding: .2})}><Maximize
+                    onClick={() => flow.fitView({padding: '20%'})}><Maximize
                 size={18}/></button>
         </div>
         <CollaborationStatus channel={collaboration.channel} awareness={collaboration.session.awareness}/>
@@ -525,15 +525,15 @@ function CanvasInner({board, workspace, update, openNote, attach}: {
             x: event.clientX,
             y: event.clientY
         }))} onPointerLeave={() => collaboration.pointer(null)}><BoardContext.Provider
-            value={{workspace, openNote, collaboration}}><ReactFlow nodes={nodes.map(node => ({
+            value={{workspace, openNote, collaboration}}><ReactFlow nodes={canvasNodes.nodes.map(node => ({
             ...node,
             draggable: tool === 'select' && !node.data.locked && !collaboration.foreignLock(node.id),
             deletable: !collaboration.foreignLock(node.id)
         }))}
                                                                     edges={board.edges}
                                                                     nodeTypes={nodeTypes}
-                                                                    onNodesChange={changes => update(current => ({nodes: applyNodeChanges(changes, current.nodes)}))}
-                                                                    onEdgesChange={changes => update(current => ({edges: applyEdgeChanges(changes, current.edges)}))}
+                                                                    onNodesChange={canvasNodes.onNodesChange}
+                                                                    onEdgesChange={changes => update(current => ({edges: changes.applyTo(current.edges)}))}
                                                                     onNodeDragStart={(_, node) => {
                                                                         void collaboration.claim(node.id);
                                                                     }}
@@ -560,7 +560,8 @@ function CanvasInner({board, workspace, update, openNote, attach}: {
                                                                     selectionOnDrag={tool === 'select'}
                                                                     nodesDraggable={tool === 'select'}
                                                                     nodesConnectable={tool === 'connect' || tool === 'select'}
-                                                                    colorMode={workspace.theme}
+                                                                    forceColorMode={workspace.theme}
+                                                                    proOptions={{hideAttribution: import.meta.env.PROD}}
                                                                     deleteKeyCode={['Backspace', 'Delete']}><Background
             variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--grid)"/>
             {notePreview && previewNote && <ViewportPortal>

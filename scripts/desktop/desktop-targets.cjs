@@ -2,7 +2,7 @@ const {Arch, Platform} = require('electron-builder');
 const path = require('node:path');
 
 const platforms = {win32: Platform.WINDOWS, darwin: Platform.MAC, linux: Platform.LINUX};
-const supported = {win32: ['ia32', 'x64'], darwin: ['x64', 'arm64'], linux: ['x64', 'arm64']};
+const supported = {win32: ['x64'], darwin: ['x64', 'arm64'], linux: ['x64', 'arm64']};
 const formats = {win32: ['nsis'], darwin: ['dmg', 'zip'], linux: ['deb', 'AppImage']};
 
 function desktopTarget(args, host = {platform: process.platform, arch: process.arch}) {
@@ -23,7 +23,7 @@ function desktopTarget(args, host = {platform: process.platform, arch: process.a
         }
     }
     if (!supported[platform]?.includes(arch)) throw new Error(`Unsupported desktop target: ${platform}/${arch}`);
-    const channel = (platform === 'win32' && arch === 'ia32') || (platform === 'darwin' && arch === 'arm64')
+    const channel = (platform === 'darwin' && arch === 'arm64')
         ? `latest-${arch}` : 'latest';
     return {
         platform, arch, channel,

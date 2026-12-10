@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const directory = path.resolve(import.meta.dirname, '../../node_modules/@tiptap/y-tiptap');
 const {version} = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8'));
-if (version !== '3.1.0') throw Error(`Review the selection repair for @tiptap/y-tiptap@${version}.`);
+if (version !== '3.3.2') throw Error(`Review the selection repair for @tiptap/y-tiptap@${version}.`);
 
 // A CRDT rerender can leave the old cursor at a block boundary, outside inline content.
 for (const name of ['dist/index.js', 'dist/index.cjs', 'src/lib/utils/binding/ProsemirrorBinding.ts']) {

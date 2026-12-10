@@ -30,7 +30,7 @@ OutFile "${nsisPath(path.join(directory, 'check.exe'))}"
 !define APP_EXECUTABLE_FILENAME "${executable}"
 !define PRODUCT_NAME "Typealot"
 !define isUpdated '1 == 1'
-!include "${nsisPath(path.resolve('build/installer.nsh'))}"
+!include "${nsisPath(path.resolve('scripts/desktop/installer.nsh'))}"
 LangString appRunning 1033 "App running"
 LangString appCannotBeClosed 1033 "App cannot be closed"
 Section

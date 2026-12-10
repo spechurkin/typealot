@@ -10,7 +10,7 @@ test('image context, allowed formatting on paste and persisted image layout', as
     await page.keyboard.press('Control+End');
     await doc.evaluate(el => {
         const data = new DataTransfer();
-        data.setData('text/html', '<p style="font-family:Comic Sans MS"><strong>Вставленный текст</strong></p>');
+        data.setData('text/html', '<p style="font-family:Comic Sans MS,serif"><strong>Вставленный текст</strong></p>');
         data.setData('text/plain', 'Вставленный текст');
         el.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data}));
     });
@@ -75,8 +75,8 @@ test('official YouTube API error produces a useful fallback and retains original
     await doc.click();
     await page.keyboard.press('Control+End');
     await page.keyboard.press('Enter');
-    await page.getByLabel('Вставить блок', {exact: true}).click();
-    await page.getByRole('button', {name: 'YouTube / Spotify', exact: true}).click();
+    await page.keyboard.type('/YouTube');
+    await page.getByLabel('Быстрая вставка').getByRole('button', {name: /YouTube/}).click();
     await page.getByLabel('URL', {exact: true}).fill('https://youtu.be/dQw4w9WgXcQ');
     await page.getByRole('button', {name: 'Вставить проигрыватель', exact: true}).click();
     await expect(page.getByText('YouTube не подтвердил приложение.', {exact: false})).toBeVisible();

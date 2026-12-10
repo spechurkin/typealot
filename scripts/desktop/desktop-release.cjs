@@ -30,7 +30,7 @@ async function main() {
             await fs.cp(path.join(root, name), path.join(snapshot, name), {recursive: true});
         }
         await fs.cp(path.join(root, 'node_modules'), path.join(snapshot, 'node_modules'), {recursive: true});
-        const installerInclude = target.platform !== 'win32' ? undefined : await prepareUpgradeInclude(path.join(snapshot, 'nsis'), path.join(root, 'build/installer.nsh'));
+        const installerInclude = target.platform !== 'win32' ? undefined : await prepareUpgradeInclude(path.join(snapshot, 'nsis'), path.join(root, 'scripts/desktop/installer.nsh'));
         await build({
             targets: target.targets,
             config: {

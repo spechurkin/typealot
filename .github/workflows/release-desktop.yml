@@ -15,7 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: windows-latest, platform: win32, flag: win, arch: ia32 }
           - { runner: windows-latest, platform: win32, flag: win, arch: x64 }
           - { runner: macos-15-intel, platform: darwin, flag: mac, arch: x64 }
           - { runner: macos-15, platform: darwin, flag: mac, arch: arm64 }
@@ -26,7 +25,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
           cache: npm
@@ -74,7 +73,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
       - uses: actions/download-artifact@v8.0.2

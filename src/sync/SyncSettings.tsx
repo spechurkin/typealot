@@ -138,6 +138,13 @@ export function useWorkspaceSync(workspace: Workspace | null, replace: Dispatch<
     const accept = async (result: SyncResult, snapshot: Workspace) => {
         if (result.connection?.realtime) setLiveUrl(result.connection.realtime);
         if (result.kind === 'conflict') {
+            // A live board can advance on the server while this request is in flight.
+            // Reconcile against the latest local edits before presenting a conflict.
+            const latest = current.current;
+            if (latest && (await digestWorkspace(latest) !== await digestWorkspace(snapshot) || current.current !== latest)) {
+                requested.current = true;
+                return;
+            }
             conflictRef.current = result;
             setConflict(result);
             setState('sync.conflict');

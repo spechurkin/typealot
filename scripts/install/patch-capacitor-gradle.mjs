@@ -2,11 +2,11 @@ import {readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-// Capacitor 8 ships legacy Gradle DSL, including in the generated Cordova module.
+// Adapt the library Gradle DSL for the project's Android Gradle Plugin version.
 for (const [name, version, file] of [
-    ['@capacitor/android', '8.6.0', 'capacitor/build.gradle'],
-    ['@capacitor/filesystem', '8.1.5', 'android/build.gradle'],
-    ['@capacitor/share', '8.0.3', 'android/build.gradle']
+    ['@capacitor/android', '9.1.1', 'capacitor/build.gradle'],
+    ['@capacitor/filesystem', '9.0.0', 'android/build.gradle'],
+    ['@capacitor/share', '9.0.2', 'android/build.gradle']
 ]) {
     const directory = path.join(root, 'node_modules', name);
     const installed = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8')).version;
@@ -34,6 +34,6 @@ async function migrate(filename, optional = false) {
         .replace(/^\s*version(?:Code|Name) .+\r?\n/gm, '')
         .replace(/^(\s*)(testInstrumentationRunner|minifyEnabled|sourceCompatibility|targetCompatibility) (?![=])(.+)$/gm, '$1$2 = $3')
         .replace(/baseline file\((.+)\)/g, 'baseline = file($1)')
-        .replace(/\s*flatDir\s*\{[^}]*\}/g, '');
+        .replace(/\s*flatDir\s*\{[^}]*}/g, '');
     if (updated !== source) await writeFile(filename, updated);
 }

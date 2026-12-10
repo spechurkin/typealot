@@ -17,7 +17,7 @@ const freePort = async () => {
 const debugPort = await freePort(), appPort = await freePort();
 let logs = '', launchError;
 const output = process.env.TYPEALOT_DESKTOP_OUTPUT || path.join('release/desktop', `win32-${process.arch}`);
-const unpacked = process.arch === 'ia32' ? 'win-ia32-unpacked' : 'win-unpacked';
+const unpacked = 'win-unpacked';
 const child = spawn(process.env.TYPEALOT_DESKTOP_EXECUTABLE || path.resolve(root, output, unpacked, 'Typealot.exe'), [`--remote-debugging-port=${debugPort}`], {
     env: {
         ...process.env,

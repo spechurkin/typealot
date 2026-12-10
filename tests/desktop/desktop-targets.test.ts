@@ -15,7 +15,6 @@ it('passes the distribution containing Electron.app to the macOS packager', () =
 });
 
 it.each([
-    ['--win', '--ia32', 'win32', 'ia32', 'latest-ia32', ['nsis']],
     ['--win', '--x64', 'win32', 'x64', 'latest', ['nsis']],
     ['--mac', '--x64', 'darwin', 'x64', 'latest-mac', ['dmg', 'zip']],
     ['--mac', '--arm64', 'darwin', 'arm64', 'latest-arm64-mac', ['dmg', 'zip']],
@@ -48,7 +47,7 @@ it('uses native host defaults and rejects ambiguous or unsupported requests', ()
         arch: 'arm64',
         useLocalElectron: true
     });
-    for (const args of [['--mac', '--ia32'], ['--linux', '--ia32'], ['--win', '--mac'], ['--x64', '--ia32'], ['--all']]) {
+    for (const args of [['--win', '--ia32'], ['--mac', '--ia32'], ['--linux', '--ia32'], ['--win', '--mac'], ['--x64', '--ia32'], ['--all']]) {
         expect(() => desktopTarget(args)).toThrow();
     }
 });

@@ -166,8 +166,11 @@ export function bindAwareness(awareness: Awareness, channel: RealtimeChannel, ro
     let timer: ReturnType<typeof setTimeout> | undefined;
     const send = (_: unknown, origin: unknown) => {
         if (origin === 'remote') return;
-        clearTimeout(timer);
-        timer = setTimeout(() => channel.send({type: 'presence', room, update: presenceBytes(awareness)}), 35);
+        if (timer) return;
+        timer = setTimeout(() => {
+            timer = undefined;
+            channel.send({type: 'presence', room, update: presenceBytes(awareness)});
+        }, 35);
     };
     awareness.on('update', send);
     return () => {

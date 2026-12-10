@@ -54,8 +54,7 @@ Typealot saves a local snapshot before replacing it.
 Open [Releases](https://github.com/spechurkin/typealot/releases) and choose the package for your operating system
 and processor under **Assets**, rather than the source-code archive:
 
-- **Windows:** run the `.exe` installer, then open Typealot from Start. Choose `x64` for 64-bit Windows or `ia32` for
-  32-bit.
+- **Windows:** run the `x64` `.exe` installer, then open Typealot from Start.
 - **macOS:** open the `.dmg` and drag Typealot to Applications. Choose `x64` for Intel or `arm64` for Apple Silicon.
   Requires macOS 12 or later.
 - **Ubuntu:** install the `.deb` and open Typealot from the application menu. Choose `x64` for Intel/AMD or `arm64` for

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const directory = path.resolve(import.meta.dirname, '../../node_modules/@xyflow/react');
 const {version} = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8'));
-if (version !== '12.12.1') throw Error(`Review the ResizeObserver patch before upgrading @xyflow/react (${version}).`);
+if (version !== '13.1.0') throw Error(`Review the ResizeObserver patch before upgrading @xyflow/react (${version}).`);
 
 const marker = '/* Typealot: schedule flow resize delivery outside layout. */';
 const scheduledObserver = `${marker} (class extends ResizeObserver {
@@ -31,7 +31,7 @@ const scheduledObserver = `${marker} (class extends ResizeObserver {
     }
 })`;
 
-for (const [name, count] of [['dist/esm/index.js', 2], ['dist/esm/index.mjs', 2], ['dist/umd/index.js', 3]]) {
+for (const [name, count] of [['dist/index.js', 2]]) {
     const filename = path.join(directory, name);
     const source = await readFile(filename, 'utf8');
     if (source.includes(marker)) {

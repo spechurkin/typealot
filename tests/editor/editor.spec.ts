@@ -113,8 +113,8 @@ test('both players load immediately, paste offers choice, canvas previews have n
     await doc.locator('p').last().click();
     await page.keyboard.press('Control+End');
     await page.keyboard.press('Enter');
-    await page.getByLabel('Вставить блок', {exact: true}).click();
-    await page.locator('.line-insert-menu').getByRole('button', {name: 'YouTube / Spotify', exact: true}).click();
+    await page.keyboard.type('/Spotify');
+    await page.getByLabel('Быстрая вставка').getByRole('button', {name: /Spotify/}).click();
     await page.getByLabel('URL', {exact: true}).fill('https://open.spotify.com/track/0123456789abcdefghijkl');
     await page.getByRole('button', {name: 'Вставить проигрыватель', exact: true}).click();
     await expect(page.locator('iframe[title="Spotify"]')).toHaveAttribute('loading', 'eager');

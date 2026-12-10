@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
 
 def signingProperties = new Properties()
@@ -39,7 +41,7 @@ android {
         minSdk = rootProject.ext.minSdkVersion
         targetSdk = rootProject.ext.targetSdkVersion
         versionCode = Integer.parseInt(providers.gradleProperty("typealotVersionCode").getOrElse("1"))
-        versionName = new groovy.json.JsonSlurper().parse(rootProject.file("../package.json")).version
+        versionName = new JsonSlurper().parse(rootProject.file("../package.json")).version
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     androidResources {
@@ -79,7 +81,6 @@ dependencies {
     testImplementation libs.junit
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.espresso.core
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'
